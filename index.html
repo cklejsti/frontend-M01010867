@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>After School Classes</title>
+  <!-- Font Awesome 4.7 for lesson icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .lessons { display: flex; flex-wrap: wrap; gap: 15px; }
+    .lesson { border: 1px solid #ccc; border-radius: 8px; padding: 15px; width: 200px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>{{ sitename }}</h1>
+
+    <div class="lessons">
+      <div class="lesson" v-for="lesson in lessons">
+        <i class="fa fa-3x" v-bind:class="'fa-' + lesson.icon"></i>
+        <h2>{{ lesson.topic }}</h2>
+        <p>Location: {{ lesson.location }}</p>
+        <p>Price: £{{ lesson.price }}</p>
+        <p>Spaces: {{ lesson.space }}</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          sitename: "After School Classes",
+          lessons: [
+            { id: 1,  topic: "Maths",     location: "Hendon",        price: 100, space: 5, icon: "calculator" },
+            { id: 2,  topic: "English",   location: "Colindale",     price: 80,  space: 5, icon: "book" },
+            { id: 3,  topic: "Science",   location: "Brent Cross",   price: 90,  space: 5, icon: "flask" },
+            { id: 4,  topic: "Music",     location: "Golders Green", price: 95,  space: 5, icon: "music" },
+            { id: 5,  topic: "Art",       location: "Hendon",        price: 70,  space: 5, icon: "paint-brush" },
+            { id: 6,  topic: "Football",  location: "Mill Hill",     price: 60,  space: 5, icon: "futbol-o" },
+            { id: 7,  topic: "Spanish",   location: "Edgware",       price: 85,  space: 5, icon: "language" },
+            { id: 8,  topic: "Coding",    location: "Colindale",     price: 120, space: 5, icon: "laptop" },
+            { id: 9,  topic: "Geography", location: "Finchley",      price: 75,  space: 5, icon: "globe" },
+            { id: 10, topic: "Drama",     location: "Brent Cross",   price: 65,  space: 5, icon: "smile-o" }
+          ]
+        };
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>
