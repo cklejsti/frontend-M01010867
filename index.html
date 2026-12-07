@@ -12,14 +12,28 @@
     body { font-family: Arial, sans-serif; margin: 20px; }
     .lessons { display: flex; flex-wrap: wrap; gap: 15px; }
     .lesson { border: 1px solid #ccc; border-radius: 8px; padding: 15px; width: 200px; }
+    .controls { margin: 15px 0; }
   </style>
 </head>
 <body>
   <div id="app">
     <h1>{{ sitename }}</h1>
 
+    <div class="controls">
+      <label>Sort by:
+        <select v-model="sortAttribute">
+          <option value="topic">Subject</option>
+          <option value="location">Location</option>
+          <option value="price">Price</option>
+          <option value="space">Spaces</option>
+        </select>
+      </label>
+      <label><input type="radio" value="asc" v-model="sortOrder"> Ascending</label>
+      <label><input type="radio" value="desc" v-model="sortOrder"> Descending</label>
+    </div>
+
     <div class="lessons">
-      <div class="lesson" v-for="lesson in lessons">
+      <div class="lesson" v-for="lesson in sortedLessons">
         <i class="fa fa-3x" v-bind:class="'fa-' + lesson.icon"></i>
         <h2>{{ lesson.topic }}</h2>
         <p>Location: {{ lesson.location }}</p>
@@ -36,6 +50,8 @@
       data() {
         return {
           sitename: "After School Classes",
+          sortAttribute: "topic",
+          sortOrder: "asc",
           lessons: [
             { id: 1,  topic: "Maths",     location: "Hendon",        price: 100, space: 5, icon: "calculator" },
             { id: 2,  topic: "English",   location: "Colindale",     price: 80,  space: 5, icon: "book" },
@@ -49,6 +65,17 @@
             { id: 10, topic: "Drama",     location: "Brent Cross",   price: 65,  space: 5, icon: "smile-o" }
           ]
         };
+      },
+      computed: {
+        sortedLessons() {
+          const attr = this.sortAttribute;
+          const direction = this.sortOrder === "asc" ? 1 : -1;
+          return [...this.lessons].sort((a, b) => {
+            if (a[attr] > b[attr]) return 1 * direction;
+            if (a[attr] < b[attr]) return -1 * direction;
+            return 0;
+          });
+        }
       }
     }).mount("#app");
   </script>
