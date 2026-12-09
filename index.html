@@ -13,11 +13,14 @@
     .lessons { display: flex; flex-wrap: wrap; gap: 15px; }
     .lesson { border: 1px solid #ccc; border-radius: 8px; padding: 15px; width: 200px; }
     .controls { margin: 15px 0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div id="app">
     <h1>{{ sitename }}</h1>
+
+    <p>Items in cart: {{ cart.length }}</p>
 
     <div class="controls">
       <label>Sort by:
@@ -39,6 +42,9 @@
         <p>Location: {{ lesson.location }}</p>
         <p>Price: £{{ lesson.price }}</p>
         <p>Spaces: {{ lesson.space }}</p>
+        <button v-on:click="addToCart(lesson)" v-bind:disabled="lesson.space === 0">
+          Add to Cart
+        </button>
       </div>
     </div>
   </div>
@@ -52,6 +58,7 @@
           sitename: "After School Classes",
           sortAttribute: "topic",
           sortOrder: "asc",
+          cart: [],
           lessons: [
             { id: 1,  topic: "Maths",     location: "Hendon",        price: 100, space: 5, icon: "calculator" },
             { id: 2,  topic: "English",   location: "Colindale",     price: 80,  space: 5, icon: "book" },
@@ -75,6 +82,14 @@
             if (a[attr] < b[attr]) return -1 * direction;
             return 0;
           });
+        }
+      },
+      methods: {
+        addToCart(lesson) {
+          if (lesson.space > 0) {
+            this.cart.push(lesson.id);
+            lesson.space--;
+          }
         }
       }
     }).mount("#app");
