@@ -16,6 +16,7 @@
     .cart-item { margin: 10px 0; }
     .error { color: red; margin-left: 10px; }
     .success { color: green; font-weight: bold; }
+    .lesson img { width: 100%; border-radius: 4px; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
@@ -44,8 +45,11 @@
         <label><input type="radio" value="desc" v-model="sortOrder"> Descending</label>
       </div>
 
+      <p v-if="lessons.length === 0">Loading lessons...</p>
+
       <div class="lessons">
         <div class="lesson" v-for="lesson in sortedLessons">
+          <img v-bind:src="imageUrl(lesson)" v-bind:alt="lesson.topic">
           <i class="fa fa-3x" v-bind:class="'fa-' + lesson.icon"></i>
           <h2>{{ lesson.topic }}</h2>
           <p>Location: {{ lesson.location }}</p>
@@ -81,6 +85,7 @@
   </div>
 
   <script type="module">
+    const API_URL = "http://localhost:3000";   // change to your Render URL in Step 11
     const { createApp } = Vue;
 
     createApp({
@@ -94,19 +99,11 @@
           name: "",
           phone: "",
           orderMessage: "",
-          lessons: [
-            { id: 1,  topic: "Maths",     location: "Hendon",        price: 100, space: 5, icon: "calculator" },
-            { id: 2,  topic: "English",   location: "Colindale",     price: 80,  space: 5, icon: "book" },
-            { id: 3,  topic: "Science",   location: "Brent Cross",   price: 90,  space: 5, icon: "flask" },
-            { id: 4,  topic: "Music",     location: "Golders Green", price: 95,  space: 5, icon: "music" },
-            { id: 5,  topic: "Art",       location: "Hendon",        price: 70,  space: 5, icon: "paint-brush" },
-            { id: 6,  topic: "Football",  location: "Mill Hill",     price: 60,  space: 5, icon: "futbol-o" },
-            { id: 7,  topic: "Spanish",   location: "Edgware",       price: 85,  space: 5, icon: "language" },
-            { id: 8,  topic: "Coding",    location: "Colindale",     price: 120, space: 5, icon: "laptop" },
-            { id: 9,  topic: "Geography", location: "Finchley",      price: 75,  space: 5, icon: "globe" },
-            { id: 10, topic: "Drama",     location: "Brent Cross",   price: 65,  space: 5, icon: "smile-o" }
-          ]
+          lessons: []
         };
+      },
+      created() {
+        this.fetchLessons();
       },
       computed: {
         sortedLessons() {
@@ -120,10 +117,10 @@
         },
         cartItems() {
           return this.lessons
-            .filter(lesson => this.cart.includes(lesson.id))
+            .filter(lesson => this.cart.includes(lesson._id))
             .map(lesson => ({
               lesson: lesson,
-              quantity: this.cart.filter(id => id === lesson.id).length
+              quantity: this.cart.filter(id => id === lesson._id).length
             }));
         },
         isNameValid() {
@@ -137,9 +134,16 @@
         }
       },
       methods: {
+        async fetchLessons() {
+          const response = await fetch(API_URL + "/lessons");
+          this.lessons = await response.json();
+        },
+        imageUrl(lesson) {
+          return API_URL + "/images/" + lesson.image;
+        },
         addToCart(lesson) {
           if (lesson.space > 0) {
-            this.cart.push(lesson.id);
+            this.cart.push(lesson._id);
             lesson.space--;
           }
         },
@@ -147,7 +151,7 @@
           this.showLessons = !this.showLessons;
         },
         removeFromCart(lesson) {
-          const index = this.cart.indexOf(lesson.id);
+          const index = this.cart.indexOf(lesson._id);
           if (index !== -1) {
             this.cart.splice(index, 1);
             lesson.space++;
@@ -156,12 +160,43 @@
             this.showLessons = true;
           }
         },
-        checkout() {
-          this.orderMessage = "Thank you " + this.name + ", your order has been submitted!";
-          this.cart = [];
-          this.name = "";
-          this.phone = "";
-          this.showLessons = true;
+        async checkout() {
+          // 1. Build the order from what is in the cart
+          const order = {
+            name: this.name,
+            phone: this.phone,
+            lessons: this.cartItems.map(item => ({
+              lessonId: item.lesson._id,
+              spaces: item.quantity
+            }))
+          };
+
+          try {
+            // 2. POST: save the order
+            await fetch(API_URL + "/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(order)
+            });
+
+            // 3. PUT: set each ordered lesson's space to its new value
+            for (const item of this.cartItems) {
+              await fetch(API_URL + "/lessons/" + item.lesson._id, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ space: item.lesson.space })
+              });
+            }
+
+            // 4. Confirm and reset
+            this.orderMessage = "Thank you " + this.name + ", your order has been submitted!";
+            this.cart = [];
+            this.name = "";
+            this.phone = "";
+            this.showLessons = true;
+          } catch (err) {
+            this.orderMessage = "Sorry, the order could not be submitted. Please try again.";
+          }
         }
       }
     }).mount("#app");
