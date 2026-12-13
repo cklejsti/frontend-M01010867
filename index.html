@@ -50,7 +50,6 @@
       <div class="lessons">
         <div class="lesson" v-for="lesson in sortedLessons">
           <img v-bind:src="imageUrl(lesson)" v-bind:alt="lesson.topic">
-          <i class="fa fa-3x" v-bind:class="'fa-' + lesson.icon"></i>
           <h2>{{ lesson.topic }}</h2>
           <p>Location: {{ lesson.location }}</p>
           <p>Price: £{{ lesson.price }}</p>
