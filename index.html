@@ -69,6 +69,7 @@
         {{ item.lesson.topic }} – {{ item.lesson.location }} – £{{ item.lesson.price }} × {{ item.quantity }}
         <button v-on:click="removeFromCart(item.lesson)">Remove</button>
       </div>
+      <p><strong>Total: £{{ cartTotal }}</strong></p>
 
       <h2>Checkout</h2>
       <p>
@@ -121,6 +122,9 @@
               lesson: lesson,
               quantity: this.cart.filter(id => id === lesson._id).length
             }));
+        },
+        cartTotal() {
+          return this.cartItems.reduce((sum, item) => sum + item.lesson.price * item.quantity, 0);
         },
         isNameValid() {
           return /^[A-Za-z\s]+$/.test(this.name);
